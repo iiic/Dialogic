@@ -96,7 +96,10 @@ function toEventRestriction ( /** @type {string} */ eventName )
 
 export default [
 	{
-		ignores: [ 'node_modules/' ],
+		ignores: [
+			'node_modules/',
+			'.kilo/', // worktrees of Kilo Code, other versions of this project
+		],
 	},
 	js.configs.recommended,
 	{
