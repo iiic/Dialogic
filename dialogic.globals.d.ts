@@ -5,7 +5,7 @@ type Base36String = string;
 /**
  * @file dialogic.globals.d.ts
  * @description TypeScript global declarations for Dialogic.
- * @version 0.2
+ * @version 0.2.1
  * @license CC-BY-SA-4.0
  */
 declare global {
