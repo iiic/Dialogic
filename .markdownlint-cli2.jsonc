@@ -6,5 +6,6 @@
 		"MD013": false // no limit of line length
 	},
 	"globs": [ "**/*.md" ],
+	"ignores": [ ".kilo/**" ], // worktrees of Kilo Code, other versions of this project
 	"gitignore": true
 }

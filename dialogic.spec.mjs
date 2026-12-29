@@ -114,7 +114,7 @@ if ( typeof process !== 'undefined' && process.versions?.node ) { // If this is 
 	} );
 }
 
-const { Dialogic } = /** @type {typeof import('./dialogic.mjs')} */ ( await import( './dialogic.mjs?v=0.2&settings=' + JSON.stringify( {
+const { Dialogic } = /** @type {typeof import('./dialogic.mjs')} */ ( await import( './dialogic.mjs?v=0.2.1&settings=' + JSON.stringify( {
 	autoRun: false,
 } ) ) );
 const { applySettings, clearSettings, group, groupClosed, it, assert, toThrow, beforeEach, afterEach, not, toBeNullOr, equal, toBeDefined, toBeInstanceOf } = /** @type {typeof import('./modules/ictest.mjs')} */ ( await import( './modules/ictest.mjs?v=0.2&settings=' + JSON.stringify( {
@@ -309,6 +309,43 @@ await group( 'Dynamic tests', async () =>
 			autoRun: false
 		} );
 		d.close();
+	} );
+
+	await it( 'Page link with address which is not a valid URL should not prevent the dialog from opening', async () =>
+	{
+		const link = document.createElement( 'link' );
+		link.rel = 'site.standard.publication';
+		link.setAttribute( 'href', 'at://did:plc:example/site.standard.publication/self' ); // AT Protocol, new URL() throws
+		document.head.appendChild( link );
+		applySettings( JSON_SETTINGS_ID, {
+			autoRun: true
+		} );
+		try {
+			const d = new Dialogic( 'title', { requireInteraction: true } );
+			assert( d.open ).equal( true );
+			d.close();
+		} finally {
+			link.remove();
+			applySettings( JSON_SETTINGS_ID, {
+				autoRun: false
+			} );
+		}
+	} );
+
+	await it( 'preloadResources should skip a file which the page already links, even by relative address', async () =>
+	{
+		const link = document.createElement( 'link' );
+		link.rel = 'help'; // browser doesn't download it
+		link.setAttribute( 'href', './css/already-linked.css' );
+		document.head.appendChild( link );
+		try {
+			Dialogic.preloadResources( [
+				{ as: 'style', href: new URL( './css/already-linked.css', document.baseURI ).href },
+			] );
+			assert( document.head.querySelectorAll( 'link[href$="already-linked.css"]' ).length ).equal( 1 );
+		} finally {
+			document.head.querySelectorAll( 'link[href$="already-linked.css"]' ).forEach( ( element ) => element.remove() );
+		}
 	} );
 
 	await it( 'Dialogic options should have all properties of Notification options', async () =>
